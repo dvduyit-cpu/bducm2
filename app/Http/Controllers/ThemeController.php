@@ -28,6 +28,8 @@ class ThemeController extends Controller
             'softwareName' => SystemSetting::valueOf('software_name', 'E-SKY CENTER'),
             'logoPath' => $this->existingLogoPath(SystemSetting::valueOf('logo_path')),
             'loadingStyle' => SystemSetting::valueOf('loading_style', 'center'),
+            'loginTextFields' => \App\Support\LoginText::FIELDS,
+            'loginTextValues' => \App\Support\LoginText::values(),
             'loginMinimal' => SystemSetting::valueOf('login_minimal', '0') !== '0',
             'loginWelcomeTitle' => SystemSetting::valueOf('login_welcome_title', self::LOGIN_WELCOME_TITLE),
             'loginWelcomeDescription' => SystemSetting::valueOf('login_welcome_description', self::LOGIN_WELCOME_DESCRIPTION),
@@ -70,9 +72,14 @@ class ThemeController extends Controller
             $this->saveSettings(['software_name'=>trim($data['software_name']), 'footer_text'=>trim($data['footer_text']),
                 'default_per_page'=>(string)$data['default_per_page'], 'logo_path'=>$logoPath]);
         } elseif ($section === 'appearance') {
+            $textRules = [];
+            foreach (\App\Support\LoginText::FIELDS as $key => $field) {
+                $textRules['login_text_'.$key] = ['sometimes', 'required', 'string', 'max:'.$field[2]];
+            }
+            $textData = $request->validate($textRules);
             $data = $request->validate(['login_welcome_title' => ['sometimes', 'required', 'string', 'max:120'], 'login_welcome_description' => ['sometimes', 'required', 'string', 'max:600'], 'login_minimal' => ['nullable', 'boolean'], 'theme_color'=>['required',Rule::in(self::THEMES)], 'loading_style'=>['required',Rule::in(['center','top'])], 'visual_effect'=>['required',Rule::in(['standard','soft','glass','glow'])]]);
             $data['login_minimal'] = $request->boolean('login_minimal') ? '1' : '0';
-            $this->saveSettings($data);
+            $this->saveSettings(array_merge($data, $textData));
         } elseif ($section === 'ai') {
             $data = $request->validate([
                 'ai_enabled' => 'nullable|boolean',

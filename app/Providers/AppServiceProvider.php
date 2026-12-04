@@ -84,7 +84,14 @@ class AppServiceProvider extends ServiceProvider
                 ? $logoPath
                 : null;
 
+        try {
+            $loginText = \App\Support\LoginText::values();
+        } catch (Throwable) {
+            $loginText = array_combine(array_keys(\App\Support\LoginText::FIELDS), array_column(\App\Support\LoginText::FIELDS, 1));
+        }
+
         View::share([
+            'systemLoginText' => $loginText,
             'systemTheme' => $systemTheme,
             'systemLoginWelcomeTitle' => $settings->get('login_welcome_title', ThemeController::LOGIN_WELCOME_TITLE),
             'systemLoginWelcomeDescription' => $settings->get('login_welcome_description', ThemeController::LOGIN_WELCOME_DESCRIPTION),

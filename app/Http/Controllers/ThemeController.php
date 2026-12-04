@@ -14,6 +14,8 @@ use Illuminate\View\View;
 
 class ThemeController extends Controller
 {
+    public const LOGIN_WELCOME_TITLE = 'Chào mừng trở lại!';
+    public const LOGIN_WELCOME_DESCRIPTION = 'Kết nối cùng phòng ban, phối hợp công việc và cập nhật thông tin trong một không gian chung.';
     public const THEMES = ['white','gradient-ocean','gradient-aurora','gradient-sunset','gradient-galaxy','gradient-berry','gradient-forest','gradient-candy','gradient-fire','pastel-blue','pastel-sky','pastel-mint','pastel-green','pastel-lavender','pastel-purple','pastel-pink','pastel-peach','pastel-yellow','pastel-gray','blue','navy','azure','sky','cyan','teal','mint','emerald','green','lime','olive','yellow','amber','orange','coral','red','rose','pink','fuchsia','purple','violet','indigo','brown','slate','graphite'];
 
     public function section(Request $request, string $section): View
@@ -26,7 +28,9 @@ class ThemeController extends Controller
             'softwareName' => SystemSetting::valueOf('software_name', 'E-SKY CENTER'),
             'logoPath' => $this->existingLogoPath(SystemSetting::valueOf('logo_path')),
             'loadingStyle' => SystemSetting::valueOf('loading_style', 'center'),
-            'loginMinimal' => SystemSetting::valueOf('login_minimal', '1') !== '0',
+            'loginMinimal' => SystemSetting::valueOf('login_minimal', '0') !== '0',
+            'loginWelcomeTitle' => SystemSetting::valueOf('login_welcome_title', self::LOGIN_WELCOME_TITLE),
+            'loginWelcomeDescription' => SystemSetting::valueOf('login_welcome_description', self::LOGIN_WELCOME_DESCRIPTION),
             'visualEffect' => SystemSetting::valueOf('visual_effect', 'standard'),
             'footerText' => SystemSetting::valueOf('footer_text', '© 2026 E-sky center v1.0.0 | Phát triển bởi Đặng Việt Duy'),
             'defaultPerPage' => (int) SystemSetting::valueOf('default_per_page', 10),
@@ -66,7 +70,7 @@ class ThemeController extends Controller
             $this->saveSettings(['software_name'=>trim($data['software_name']), 'footer_text'=>trim($data['footer_text']),
                 'default_per_page'=>(string)$data['default_per_page'], 'logo_path'=>$logoPath]);
         } elseif ($section === 'appearance') {
-            $data = $request->validate(['login_minimal' => ['nullable', 'boolean'], 'theme_color'=>['required',Rule::in(self::THEMES)], 'loading_style'=>['required',Rule::in(['center','top'])], 'visual_effect'=>['required',Rule::in(['standard','soft','glass','glow'])]]);
+            $data = $request->validate(['login_welcome_title' => ['sometimes', 'required', 'string', 'max:120'], 'login_welcome_description' => ['sometimes', 'required', 'string', 'max:600'], 'login_minimal' => ['nullable', 'boolean'], 'theme_color'=>['required',Rule::in(self::THEMES)], 'loading_style'=>['required',Rule::in(['center','top'])], 'visual_effect'=>['required',Rule::in(['standard','soft','glass','glow'])]]);
             $data['login_minimal'] = $request->boolean('login_minimal') ? '1' : '0';
             $this->saveSettings($data);
         } elseif ($section === 'ai') {

@@ -44,6 +44,17 @@ $themes=[
         </div>
         <p class="text-muted small mt-2 mb-0">Bật: chỉ hiện logo và form đăng nhập. Tắt: hiện giao diện giới thiệu đầy đủ. Áp dụng sau khi lưu.</p>
         @error('login_minimal')<div class="text-danger small mt-2">{{ $message }}</div>@enderror
+        <div class="mt-4">
+            <label class="form-label" for="login-welcome-title">Tiêu đề chào mừng</label>
+            <input class="form-control" id="login-welcome-title" name="login_welcome_title" value="{{ old('login_welcome_title', $loginWelcomeTitle) }}" maxlength="120" required>
+            @error('login_welcome_title')<div class="text-danger small mt-2">{{ $message }}</div>@enderror
+        </div>
+        <div class="mt-3">
+            <label class="form-label" for="login-welcome-description">Nội dung giới thiệu</label>
+            <textarea class="form-control" id="login-welcome-description" name="login_welcome_description" rows="4" maxlength="600" required>{{ old('login_welcome_description', $loginWelcomeDescription) }}</textarea>
+            <div class="form-text">Hiển thị bên trái trang đăng nhập khi tắt chế độ tối giản.</div>
+            @error('login_welcome_description')<div class="text-danger small mt-2">{{ $message }}</div>@enderror
+        </div>
     </div>
 </section>
 <section class="card card-soft form-card"><div class="card-header"><h5><i class="bi bi-palette me-2"></i>Màu chủ đạo</h5></div><div class="card-body p-4"><div class="theme-grid theme-grid-expanded">@foreach($themes as $key=>$option)<label class="theme-option @if(old('theme_color',$theme)===$key) selected @endif"><input type="radio" name="theme_color" value="{{$key}}" @checked(old('theme_color',$theme)===$key)><span class="theme-swatch" style="--swatch:{{$option[1]}}"></span><span><strong>{{$option[0]}}</strong><small>{{$option[1]}}</small></span><i class="bi bi-check-circle-fill"></i></label>@endforeach</div></div></section><section class="card card-soft form-card mt-4"><div class="card-header"><h5><i class="bi bi-hourglass-split me-2"></i>Hiển thị khi tải</h5></div><div class="card-body p-4"><div class="loading-style-grid"><label class="loading-style-option @if(old('loading_style',$loadingStyle)==='center') selected @endif"><input type="radio" name="loading_style" value="center" @checked(old('loading_style',$loadingStyle)==='center')><span class="loading-demo center-demo"><i class="bi bi-arrow-repeat"></i></span><span><strong>Giữa màn hình</strong><small>Khóa giao diện trong lúc xử lý</small></span><i class="bi bi-check-circle-fill option-check"></i></label><label class="loading-style-option @if(old('loading_style',$loadingStyle)==='top') selected @endif"><input type="radio" name="loading_style" value="top" @checked(old('loading_style',$loadingStyle)==='top')><span class="loading-demo top-demo"><i></i></span><span><strong>Thanh phía trên</strong><small>Gọn nhẹ khi chuyển trang</small></span><i class="bi bi-check-circle-fill option-check"></i></label></div></div></section>

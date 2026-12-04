@@ -103,3 +103,44 @@ body.login-minimal{background:#f3f6f5}
 .login-minimal .login-form{margin:0}
 .login-minimal .login-submit{border-radius:10px}
 @media(max-width:479.98px){.login-minimal .login-shell{padding:20px 14px}.login-minimal .login-form-panel{padding:32px 24px}.login-minimal .login-panel{border-radius:20px}.login-minimal-logo img{max-width:170px;max-height:96px}}
+/* Curved welcome layout inspired by the supplied reference. */
+body:not(.login-minimal){--p:#169b7b;--pd:#17643b;--prgb:22,155,123;background:#edf4f1}
+body:not(.login-minimal) .login-shell{min-height:100vh;min-height:100dvh;padding:40px 24px;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 90%,#e2eee8,transparent 65%),#edf4f1}
+body:not(.login-minimal) .login-panel{width:min(1000px,100%);display:grid;grid-template-columns:46% 54%;min-height:590px;overflow:hidden;border:0;border-radius:24px;background:#fff;box-shadow:0 24px 65px rgba(22,100,59,.13)}
+body:not(.login-minimal) .login-intro{position:relative;isolation:isolate;min-height:590px;padding:52px 48px 36px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;border-radius:0 220px 0 0;background:linear-gradient(145deg,#176336 0%,#178e72 100%);overflow:hidden}
+body:not(.login-minimal) .login-intro:after{z-index:-1;width:560px;height:560px;top:165px;left:-175px;right:auto;bottom:auto;border:0;border-radius:50%;background:rgba(255,255,255,.025)}
+body:not(.login-minimal) .login-brand{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;padding-right:24px}
+body:not(.login-minimal) .login-logo{width:50px;height:50px;border-radius:14px;background:#fff;padding:5px;display:grid;place-items:center}
+body:not(.login-minimal) .login-logo img{width:100%;height:100%;object-fit:contain}
+body:not(.login-minimal) .login-brand strong{display:block;color:#fff;font-size:20px;line-height:1.35;letter-spacing:-.03em;overflow-wrap:anywhere}
+body:not(.login-minimal) .login-brand small{display:block;margin-top:5px;color:#ddf1e5;font-size:10px;letter-spacing:.09em;text-transform:uppercase}
+body:not(.login-minimal) .intro-content{width:100%;padding:48px 0 34px}
+body:not(.login-minimal) .intro-content h1{margin:0 0 20px;color:#fff;font-size:28px;line-height:1.35;letter-spacing:-.035em;font-weight:750}
+body:not(.login-minimal) .intro-content>p{margin:0 auto;max-width:290px;color:#def1e7;font-size:13px;line-height:1.9}
+.intro-action{display:flex;align-items:center;justify-content:center;gap:14px;max-width:236px;min-height:43px;margin:34px auto 0;padding:10px 20px;border:1px solid rgba(255,255,255,.4);border-radius:30px;color:#fff;text-decoration:none;font-size:12px;font-weight:650;transition:background .2s}
+.intro-action:hover,.intro-action:focus-visible{color:#fff;background:rgba(255,255,255,.12)}
+body:not(.login-minimal) .intro-footer{margin:0;color:#d0e8da;font-size:10px;line-height:1.6;text-align:center;font-weight:400}
+body:not(.login-minimal) .login-form-panel{position:relative;isolation:isolate;display:grid;place-items:center;padding:60px 52px;min-height:590px;background:#fff;overflow:hidden}
+body:not(.login-minimal) .login-form-panel:before{content:"";position:absolute;z-index:-1;right:0;top:0;width:100px;height:150px;border-radius:0 0 0 100%;background:linear-gradient(150deg,#176336,#169b7b)}
+body:not(.login-minimal) .login-form-wrap{width:100%;max-width:340px}
+body:not(.login-minimal) .form-heading{margin:0 0 42px;text-align:center}
+body:not(.login-minimal) .form-heading h2{margin:0 0 12px;color:#247546;font-size:38px;line-height:1.2;letter-spacing:-.04em;font-weight:750}
+body:not(.login-minimal) .form-heading p{margin:0;color:#828a85;font-size:13px;line-height:1.7}
+body:not(.login-minimal) .login-form{gap:20px}
+body:not(.login-minimal) .form-field>label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body:not(.login-minimal) .field-control{height:48px;grid-template-columns:minmax(0,1fr);border:1px solid #dfe8e4;border-radius:28px;background:#edf4f8;overflow:hidden}
+body:not(.login-minimal) .field-control>i{display:none}
+body:not(.login-minimal) .field-control input{width:100%;min-width:0;height:46px;padding:0 22px;border:0;background:transparent;color:#243e33;font-size:13px;outline:none}
+body:not(.login-minimal) .password-field{grid-template-columns:minmax(0,1fr) 46px}
+body:not(.login-minimal) .password-toggle{width:44px;height:44px;padding:0;border-radius:50%;color:#609780}
+body:not(.login-minimal) .field-hint{font-size:10px;line-height:1.6;color:#8b958f;margin-top:7px;padding-left:12px}
+body:not(.login-minimal) .remember-option{font-size:11px;color:#7f8983;grid-template-columns:15px minmax(0,1fr);gap:8px}
+body:not(.login-minimal) .remember-option input{width:14px;height:14px;accent-color:#169b7b}
+body:not(.login-minimal) .login-submit{display:flex;justify-content:center;gap:14px;width:185px;max-width:100%;height:44px;margin:10px auto 0;padding:0 24px;border-radius:28px;background:linear-gradient(120deg,#16a181,#14977b);color:#fff;box-shadow:0 5px 14px rgba(22,155,123,.12);font-size:13px}
+body:not(.login-minimal) .login-help{margin:26px 0 0;padding:0;border:0;color:#828c85;text-align:center;font-size:12px;line-height:1.8;display:block}
+.login-reset-help{margin:26px 0 0;text-align:center;color:#929b95;font-size:10px;line-height:1.8}
+@media(min-width:701px){body:not(.login-minimal) .login-mobile-brand{display:none}}
+@media(max-width:850px) and (min-width:701px){body:not(.login-minimal) .login-intro{padding:44px 28px 30px;border-top-right-radius:170px}body:not(.login-minimal) .login-form-panel{padding:54px 30px}body:not(.login-minimal) .intro-content h1{font-size:24px}}
+@media(max-width:700px){body:not(.login-minimal) .login-shell{padding:24px 16px}body:not(.login-minimal) .login-panel{display:block;max-width:440px;min-height:0}body:not(.login-minimal) .login-intro{display:none}body:not(.login-minimal) .login-form-panel{min-height:0;padding:38px 28px}body:not(.login-minimal) .login-form-panel:before{width:60px;height:90px}body:not(.login-minimal) .login-mobile-brand{display:flex;flex-direction:column;justify-content:center;gap:10px;margin:0 0 28px;text-align:center;color:#247546}body:not(.login-minimal) .login-mobile-brand img{width:54px;height:54px}body:not(.login-minimal) .form-heading{margin:0 0 28px}body:not(.login-minimal) .form-heading h2{font-size:32px}}
+@media(max-width:360px){body:not(.login-minimal) .login-form-panel{padding:32px 20px}}
+body:not(.login-minimal) .intro-content h1,body:not(.login-minimal) .intro-content>p{overflow-wrap:anywhere;white-space:pre-line}

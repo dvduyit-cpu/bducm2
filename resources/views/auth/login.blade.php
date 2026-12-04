@@ -26,15 +26,9 @@
                 <span><strong>{{ $systemName }}</strong><small>Hệ thống quản lý trung tâm</small></span>
             </div>
             <div class="intro-content">
-                <span class="intro-badge"><span class="intro-status-dot"></span> Không gian làm việc của bạn</span>
-                <h1>Kết nối công việc.<br>Đồng hành phát triển.</h1>
-                <p>Từ kế hoạch mỗi ngày đến hoạt động của trung tâm, mọi thông tin luôn trong tầm tay.</p>
-                <div class="intro-modules"><span><i class="bi bi-person-plus-fill"></i>Tuyển sinh</span><span><i class="bi bi-mortarboard-fill"></i>Đào tạo</span><span><i class="bi bi-cash-coin"></i>Học phí</span><span><i class="bi bi-bullseye"></i>KPI & Báo cáo</span></div>
-                <div class="intro-features">
-                    <div><i class="bi bi-people-fill"></i><span><strong>Quản lý học viên</strong><small>Thông tin rõ ràng, dễ tra cứu</small></span></div>
-                    <div><i class="bi bi-graph-up-arrow"></i><span><strong>Theo dõi chỉ tiêu</strong><small>Số liệu cập nhật và trực quan</small></span></div>
-                    <div><i class="bi bi-shield-check"></i><span><strong>Phân quyền an toàn</strong><small>Kiểm soát quyền theo vai trò</small></span></div>
-                </div>
+                <h1>{{ $systemLoginWelcomeTitle }}</h1>
+                <p>{{ $systemLoginWelcomeDescription }}</p>
+                <a class="intro-action" href="#email">B&#7855;t &#273;&#7847;u c&#244;ng vi&#7879;c <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
             </div>
             <p class="intro-footer">{!! $systemCopyright !!}</p>
         </div>
@@ -47,8 +41,7 @@
                 <h1 id="login-title" class="visually-hidden">Đăng nhập</h1>
                 @else
                 <div class="login-mobile-brand"><img src="{{ asset($faviconPath) }}" alt="Logo {{ $systemName }}"><strong>{{ $systemName }}</strong></div>
-                <div class="login-form-symbol" aria-hidden="true"><i class="bi bi-box-arrow-in-right"></i></div>
-                <header class="form-heading"><span>Chào mừng trở lại</span><h2 id="login-title">Đăng nhập</h2><p>Tiếp tục công việc của bạn tại {{ $systemName }}.</p></header>
+                <header class="form-heading"><h2 id="login-title">Xin ch&#224;o!</h2><p>&#272;&#259;ng nh&#7853;p &#273;&#7875; ti&#7871;p t&#7909;c c&#244;ng vi&#7879;c c&#7911;a b&#7841;n.</p></header>
                 @endif
                 @if($errors->any())<div class="login-alert" role="alert"><i class="bi bi-exclamation-circle-fill"></i><span>{{ $errors->first() }}</span></div>@endif
                 @if(session('warning'))<div class="login-alert" role="alert"><i class="bi bi-exclamation-triangle-fill"></i><span>{{session('warning')}}</span></div>@endif
@@ -59,8 +52,8 @@
                     <button class="login-submit" type="submit"><span>Đăng nhập</span><i class="bi bi-arrow-right"></i></button>
                 </form>
                 @unless($systemLoginMinimal)
-                <p class="login-help"><i class="bi bi-headset"></i><span>Cần hỗ trợ đăng nhập?<br>Vui lòng liên hệ quản trị viên.</span></p>
-                <p class="mobile-copyright">{!! $systemCopyright !!}</p>
+                <p class="login-help">Ch&#432;a c&#243; t&#224;i kho&#7843;n? Li&#234;n h&#7879; qu&#7843;n tr&#7883; vi&#234;n &#273;&#7875; &#273;&#432;&#7907;c c&#7845;p.</p>
+                <p class="login-reset-help">C&#7847;n &#273;&#7863;t l&#7841;i m&#7853;t kh&#7849;u? Li&#234;n h&#7879; qu&#7843;n tr&#7883; vi&#234;n.</p>
                 @endunless
             </div>
         </div>

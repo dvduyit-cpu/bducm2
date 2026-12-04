@@ -26,6 +26,7 @@ class ThemeController extends Controller
             'softwareName' => SystemSetting::valueOf('software_name', 'E-SKY CENTER'),
             'logoPath' => $this->existingLogoPath(SystemSetting::valueOf('logo_path')),
             'loadingStyle' => SystemSetting::valueOf('loading_style', 'center'),
+            'loginMinimal' => SystemSetting::valueOf('login_minimal', '1') !== '0',
             'visualEffect' => SystemSetting::valueOf('visual_effect', 'standard'),
             'footerText' => SystemSetting::valueOf('footer_text', '© 2026 E-sky center v1.0.0 | Phát triển bởi Đặng Việt Duy'),
             'defaultPerPage' => (int) SystemSetting::valueOf('default_per_page', 10),
@@ -65,7 +66,8 @@ class ThemeController extends Controller
             $this->saveSettings(['software_name'=>trim($data['software_name']), 'footer_text'=>trim($data['footer_text']),
                 'default_per_page'=>(string)$data['default_per_page'], 'logo_path'=>$logoPath]);
         } elseif ($section === 'appearance') {
-            $data = $request->validate(['theme_color'=>['required',Rule::in(self::THEMES)], 'loading_style'=>['required',Rule::in(['center','top'])], 'visual_effect'=>['required',Rule::in(['standard','soft','glass','glow'])]]);
+            $data = $request->validate(['login_minimal' => ['nullable', 'boolean'], 'theme_color'=>['required',Rule::in(self::THEMES)], 'loading_style'=>['required',Rule::in(['center','top'])], 'visual_effect'=>['required',Rule::in(['standard','soft','glass','glow'])]]);
+            $data['login_minimal'] = $request->boolean('login_minimal') ? '1' : '0';
             $this->saveSettings($data);
         } elseif ($section === 'ai') {
             $data = $request->validate([

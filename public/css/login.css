@@ -92,3 +92,14 @@ body{--p:var(--primary,#2563eb);--pd:var(--primary-dark,#1749a4);--prgb:var(--pr
     .mobile-copyright{display:block}
 }
 @media(max-width:360px){.login-shell{padding:14px 10px}.login-form-panel{padding:24px 18px}}
+/* Minimal login: configured in software appearance settings. */
+body.login-minimal{background:#f3f6f5}
+.login-minimal .login-shell{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:32px 20px;background:#f3f6f5}
+.login-minimal .login-panel{display:block;width:min(440px,100%);min-height:0;border:1px solid #e5ece8;border-radius:24px;background:#fff;box-shadow:0 16px 50px rgba(24,56,43,.07)}
+.login-minimal .login-form-panel{min-height:0;padding:40px 36px;display:grid;place-items:center}
+.login-minimal .login-form-wrap{width:100%;max-width:360px}
+.login-minimal-logo{display:flex;justify-content:center;margin-bottom:32px}
+.login-minimal-logo img{display:block;width:auto;height:auto;max-width:200px;max-height:110px;object-fit:contain}
+.login-minimal .login-form{margin:0}
+.login-minimal .login-submit{border-radius:10px}
+@media(max-width:479.98px){.login-minimal .login-shell{padding:20px 14px}.login-minimal .login-form-panel{padding:32px 24px}.login-minimal .login-panel{border-radius:20px}.login-minimal-logo img{max-width:170px;max-height:96px}}

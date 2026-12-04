@@ -69,7 +69,7 @@ class AppServiceProvider extends ServiceProvider
 
         try {
             $settings = Schema::hasTable('system_settings')
-                ? SystemSetting::query()->whereIn('key', ['theme_color', 'software_name', 'logo_path', 'loading_style', 'visual_effect', 'footer_text'])->pluck('value', 'key')
+                ? SystemSetting::query()->whereIn('key', ['theme_color', 'software_name', 'logo_path', 'loading_style', 'visual_effect', 'footer_text', 'login_minimal'])->pluck('value', 'key')
                 : collect();
         } catch (Throwable) {
             $settings = collect();
@@ -86,6 +86,7 @@ class AppServiceProvider extends ServiceProvider
 
         View::share([
             'systemTheme' => $systemTheme,
+            'systemLoginMinimal' => $settings->get('login_minimal', '1') !== '0',
             'defaultSystemTheme' => $systemTheme,
             'systemName' => $settings->get('software_name') ?: 'E-SKY CENTER',
             'systemLogo' => $systemLogo,

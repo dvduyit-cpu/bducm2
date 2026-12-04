@@ -16,9 +16,10 @@
     <link href="{{ asset('css/theme.css') }}?v={{ filemtime(public_path('css/theme.css')) }}" rel="stylesheet">
     <link href="{{ asset('css/login.css') }}?v={{ filemtime(public_path('css/login.css')) }}" rel="stylesheet">
 </head>
-<body data-theme="{{ $systemTheme }}" data-loading-style="{{ $systemLoadingStyle }}">
+<body class="{{ $systemLoginMinimal ? 'login-minimal' : '' }}" data-theme="{{ $systemTheme }}" data-loading-style="{{ $systemLoadingStyle }}">
 <main class="login-shell">
     <section class="login-panel" aria-labelledby="login-title">
+        @unless($systemLoginMinimal)
         <div class="login-intro">
             <div class="login-brand">
                 <span class="login-logo has-logo"><img src="{{ asset($faviconPath) }}" alt="Logo {{ $systemName }}"></span>
@@ -38,11 +39,17 @@
             <p class="intro-footer">{!! $systemCopyright !!}</p>
         </div>
 
+        @endunless
         <div class="login-form-panel">
             <div class="login-form-wrap">
+                @if($systemLoginMinimal)
+                <div class="login-minimal-logo"><img src="{{ asset($faviconPath) }}" alt="Logo {{ $systemName }}"></div>
+                <h1 id="login-title" class="visually-hidden">Đăng nhập</h1>
+                @else
                 <div class="login-mobile-brand"><img src="{{ asset($faviconPath) }}" alt="Logo {{ $systemName }}"><strong>{{ $systemName }}</strong></div>
                 <div class="login-form-symbol" aria-hidden="true"><i class="bi bi-box-arrow-in-right"></i></div>
                 <header class="form-heading"><span>Chào mừng trở lại</span><h2 id="login-title">Đăng nhập</h2><p>Tiếp tục công việc của bạn tại {{ $systemName }}.</p></header>
+                @endif
                 @if($errors->any())<div class="login-alert" role="alert"><i class="bi bi-exclamation-circle-fill"></i><span>{{ $errors->first() }}</span></div>@endif
                 @if(session('warning'))<div class="login-alert" role="alert"><i class="bi bi-exclamation-triangle-fill"></i><span>{{session('warning')}}</span></div>@endif
                 <form method="POST" action="{{ route('login.submit') }}" class="login-form">@csrf
@@ -51,8 +58,10 @@
                     <label class="remember-option" for="remember"><input id="remember" type="checkbox" name="remember" value="1" @checked(old('remember'))><span>Ghi nhớ đăng nhập trên thiết bị này</span></label>
                     <button class="login-submit" type="submit"><span>Đăng nhập</span><i class="bi bi-arrow-right"></i></button>
                 </form>
+                @unless($systemLoginMinimal)
                 <p class="login-help"><i class="bi bi-headset"></i><span>Cần hỗ trợ đăng nhập?<br>Vui lòng liên hệ quản trị viên.</span></p>
                 <p class="mobile-copyright">{!! $systemCopyright !!}</p>
+                @endunless
             </div>
         </div>
     </section>

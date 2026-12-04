@@ -1,6 +1,16 @@
 <details class="card card-soft mb-4" @if($shifts->isEmpty()) open @endif><summary class="card-header fw-bold">Cấu hình mạng và ca chấm công</summary><div class="card-body p-4">
     <p class="text-muted">IP đang kết nối: <strong>{{ $ip }}</strong>. Nhập IP Internet của cơ quan nếu dùng host; mạng LAN nội bộ dùng IP hoặc CIDR tương ứng. Danh sách trống sẽ chặn chấm công. Không dùng tên Wi‑Fi để xác thực.</p>
     <form method="POST" action="{{ route('attendance.settings') }}" id="attendance-settings">@csrf @method('PUT')
+        <div class="border rounded p-3 mb-3 bg-light">
+            <h6>Dò IP mạng cơ quan</h6>
+            <p class="small text-muted">Kết nối Wi-Fi hoặc LAN cơ quan trên thiết bị admin rồi bấm dò. Máy chủ lấy IP kết nối thực tế; không dò tên Wi-Fi hoặc quét thiết bị trong mạng.</p>
+            <div class="d-flex flex-wrap gap-2"><button class="btn btn-outline-primary" type="button" id="attendance-detect-network" data-url="{{ route('attendance.network') }}">Dò IP kết nối</button><button class="btn btn-outline-success" type="button" id="attendance-use-network" disabled>Thêm IP vừa dò</button></div>
+            <p id="attendance-network-result" class="small mt-2 mb-0" role="status" aria-live="polite"></p>
+            <hr>
+            <label class="form-label" for="attendance-lan-range">Thêm dải mạng LAN (CIDR)</label>
+            <div class="d-flex flex-wrap gap-2"><input id="attendance-lan-range" class="form-control" style="max-width:300px" placeholder="Ví dụ 192.168.1.0/24"><button class="btn btn-outline-primary" type="button" id="attendance-add-lan">Thêm dải LAN</button></div>
+            <div class="form-text">Chỉ dùng dải LAN nếu máy chủ nhận được IP LAN của người chấm. Nếu host ở Internet, hãy thêm IP Internet vừa dò. Nếu thiết bị dùng IPv6, cần khai báo IP/dải IPv6 cơ quan tương ứng. Thêm xong bấm Lưu cấu hình.</div>
+        </div>
         <label class="form-label" for="networks">IP / dải mạng được phép (mỗi dòng một mục)</label><textarea id="networks" class="form-control mb-3" name="networks" rows="3" placeholder="203.0.113.20&#10;192.168.1.0/24" required>{{ old('networks', implode("\n", $networks)) }}</textarea>
         <p class="small text-muted">Mỗi ca có 2 lượt vào–ra. Ví dụ sáng 0,5 công + chiều 0,5 công = 1 ngày công. Có thể thêm ca tối; tổng thực nhận tối đa 1 công/ngày. Khung giờ trong cùng ngày.</p>
         @php($initialShifts = old('shifts', $shifts->map(fn($s) => (array)$s)->all()))
@@ -38,3 +48,4 @@ document.getElementById('attendance-add-shift').addEventListener('click',()=>{if
 container.addEventListener('click',event=>{if(event.target.closest('[data-remove-shift]')&&container.children.length>1)event.target.closest('[data-shift-row]').remove();});
 document.getElementById('attendance-all-users').addEventListener('change',event=>document.querySelectorAll('[name="user_ids[]"]').forEach(input=>input.checked=event.target.checked));})();
 </script>
+@push('scripts')<script src="{{ asset('js/attendance-network.js') }}?v={{ filemtime(public_path('js/attendance-network.js')) }}" defer></script>@endpush

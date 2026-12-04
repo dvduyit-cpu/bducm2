@@ -50,8 +50,13 @@
         @endphp
         <div class="sidebar-label">Công việc</div>
         <nav class="sidebar-nav nav flex-column">
+            @if(\Illuminate\Support\Facades\Route::has('attendance.index'))
+            @if(\Illuminate\Support\Facades\Route::has('attendance.clock'))
+            <a class="nav-link {{ request()->routeIs('attendance.clock') ? 'active' : '' }}" href="{{ route('attendance.clock') }}"><i class="bi bi-fingerprint"></i> Check in / Check out</a>
+            @endif
             <a class="nav-link {{ request()->routeIs('attendance.index') ? 'active' : '' }}" href="{{ route('attendance.index') }}"><i class="bi bi-fingerprint"></i> Chấm công cá nhân</a>
-            @if($me->isAdmin())<a class="nav-link {{ request()->routeIs('attendance.admin') ? 'active' : '' }}" href="{{ route('attendance.admin') }}"><i class="bi bi-calendar-check"></i> Quản lý chấm công</a>@endif
+            @endif
+            @if($me->isAdmin() && \Illuminate\Support\Facades\Route::has('attendance.admin'))<a class="nav-link {{ request()->routeIs('attendance.admin') ? 'active' : '' }}" href="{{ route('attendance.admin') }}"><i class="bi bi-calendar-check"></i> Quản lý chấm công</a>@endif
         </nav>
         <nav class="sidebar-nav nav flex-column">
             <a class="nav-link {{ request()->routeIs('plans.*') ? 'active' : '' }}" href="{{ route('plans.index') }}"><i class="bi bi-calendar2-week-fill"></i> Kế hoạch & lịch làm việc</a>

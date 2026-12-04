@@ -84,12 +84,26 @@ class AttendanceTest extends TestCase
         $this->assertSame(0, DB::table('attendance_punches')->count());
     }
 
-    public function test_checkout_requires_checkin_and_valid_location(): void
+    public function test_checkout_without_checkin_is_allowed_but_still_requires_location(): void
     {
         $this->travelTo(Carbon::parse('2026-12-04 11:30:00'));
-        $this->punch('out')->assertUnprocessable()->assertJsonValidationErrors('kind');
+        $this->punch('out')->assertRedirect();
+        $this->assertSame(['out'], DB::table('attendance_punches')->pluck('kind')->all());
         $this->withServerVariables(['REMOTE_ADDR'=>'192.168.10.20'])->postJson(route('attendance.punch', $this->schedule), ['kind'=>'out'])
             ->assertUnprocessable()->assertJsonValidationErrors(['latitude','longitude','accuracy']);
+    }
+
+    public function test_checkout_button_appears_at_checkout_time_without_checkin_and_counts_no_credit(): void
+    {
+        $this->getJson(route('attendance.state'))->assertOk()->assertJsonPath('next_kind', 'in');
+        $this->travelTo(Carbon::parse('2026-12-04 11:30:00'));
+        $this->getJson(route('attendance.state'))->assertOk()->assertJsonPath('next_kind', 'out');
+        $this->automaticPunch('out')->assertOk()->assertJsonPath('next_kind', 'in');
+        $this->automaticPunch('out')->assertUnprocessable()->assertJsonValidationErrors('kind');
+        $request = Request::create('/attendance', 'GET', ['month'=>'2026-12']);
+        $request->setUserResolver(fn () => $this->employee);
+        $request->setRouteResolver(fn () => app('router')->getRoutes()->getByName('attendance.index'));
+        $this->assertEquals(0, app(AttendanceController::class)->index($request)->getData()['credits']->sum());
     }
 
     public function test_completed_pair_counts_credit_and_personal_report_ignores_other_user_filter(): void
@@ -160,6 +174,72 @@ class AttendanceTest extends TestCase
     {
         SystemSetting::where('key', 'attendance_networks')->delete();
         $this->punch()->assertUnprocessable()->assertJsonValidationErrors('network');
+        $this->assertSame(0, DB::table('attendance_punches')->count());
+    }
+
+    public function test_only_admin_can_detect_network_and_browser_cannot_spoof_detected_ip(): void
+    {
+        $this->getJson(route('attendance.network'))->assertForbidden();
+        $this->actingAs($this->admin)->withServerVariables(['REMOTE_ADDR'=>'192.168.10.20'])
+            ->withHeaders(['X-Forwarded-For'=>'203.0.113.88'])
+            ->getJson(route('attendance.network'))->assertOk()
+            ->assertJson(['ip'=>'192.168.10.20','private'=>true,'allowed'=>true])
+            ->assertHeader('Cache-Control','no-store, private');
+    }
+
+    public function test_exact_office_ip_does_not_allow_other_ip_and_universal_ranges_are_blocked(): void
+    {
+        $this->assertTrue(AttendanceNetwork::allowed('113.176.92.14',['113.176.92.14']));
+        $this->assertFalse(AttendanceNetwork::allowed('113.176.92.15',['113.176.92.14']));
+        $this->assertFalse(AttendanceNetwork::allowed('113.176.92.14',['0.0.0.0/0']));
+        $this->assertFalse(AttendanceNetwork::allowed('2001:db8::1',['::/0']));
+        $this->assertFalse(AttendanceNetwork::allowed('113.176.92.14',['invalid']));
+    }
+
+    private function automaticPunch(string $kind = 'in')
+    {
+        return $this->withServerVariables(['REMOTE_ADDR'=>'192.168.10.20'])->postJson(route('attendance.auto-punch'), [
+            'kind'=>$kind, 'latitude'=>9.1769, 'longitude'=>105.1524, 'accuracy'=>12.5,
+        ]);
+    }
+
+    public function test_buttons_automatically_choose_morning_and_afternoon_from_server_time(): void
+    {
+        $afternoon = $this->makeSchedule($this->employee->id, '2026-12-04', 2);
+        DB::table('attendance_schedules')->where('id', $afternoon)->update([
+            'name'=>'Afternoon','in_open'=>'12:30:00','in_close'=>'14:00:00','out_open'=>'16:30:00','out_close'=>'18:00:00',
+        ]);
+        $this->automaticPunch()->assertOk()->assertJsonPath('next_kind', 'out');
+        $request = Request::create('/attendance/check');
+        $request->setUserResolver(fn () => $this->employee);
+        $this->assertSame('out', app(AttendanceController::class)->clock($request)->getData()['nextKind']);
+        $this->travelTo(Carbon::parse('2026-12-04 11:30:00'));
+        $this->automaticPunch('out')->assertOk()->assertJsonPath('next_kind', 'in');
+        $this->assertSame('in', app(AttendanceController::class)->clock($request)->getData()['nextKind']);
+        $this->travelTo(Carbon::parse('2026-12-04 13:00:00'));
+        $this->automaticPunch()->assertOk()->assertJsonPath('next_kind', 'out');
+        $this->travelTo(Carbon::parse('2026-12-04 17:00:00'));
+        $this->automaticPunch('out')->assertOk()->assertJsonPath('next_kind', 'in');
+        $this->assertSame(2, DB::table('attendance_punches')->where('schedule_id',$this->schedule)->count());
+        $this->assertSame(2, DB::table('attendance_punches')->where('schedule_id',$afternoon)->count());
+        $this->automaticPunch('out')->assertUnprocessable()->assertJsonValidationErrors('kind');
+    }
+
+    public function test_automatic_punch_explains_missing_schedule_and_outside_hours(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-05 07:00:00'));
+        $this->automaticPunch()->assertUnprocessable()->assertJsonValidationErrors('schedule');
+        $this->travelTo(Carbon::parse('2026-12-04 09:00:00'));
+        $this->automaticPunch()->assertUnprocessable()->assertJsonValidationErrors('time');
+    }
+
+    public function test_automatic_punch_refuses_ambiguous_overlapping_shifts_and_wrong_network(): void
+    {
+        $this->makeSchedule($this->employee->id, '2026-12-04', 2);
+        $this->automaticPunch()->assertUnprocessable()->assertJsonValidationErrors('schedule');
+        DB::table('attendance_schedules')->where('shift_id',2)->delete();
+        SystemSetting::where('key','attendance_networks')->update(['value'=>'[]']);
+        $this->automaticPunch()->assertUnprocessable()->assertJsonValidationErrors('network');
         $this->assertSame(0, DB::table('attendance_punches')->count());
     }
 

@@ -14,6 +14,39 @@ use Illuminate\Validation\ValidationException;
 
 class AttendanceController extends Controller
 {
+    public function detectNetwork(Request $request)
+    {
+        abort_unless($request->user()->isAdmin(), 403);
+        $ip = AttendanceNetwork::clientIp($request);
+        $networks = json_decode(SystemSetting::valueOf('attendance_networks', '[]'), true) ?: [];
+        return response()->json([
+            'ip' => $ip,
+            'allowed' => AttendanceNetwork::allowed($ip, $networks),
+            'private' => $ip !== '' && \Symfony\Component\HttpFoundation\IpUtils::checkIp($ip, ['10.0.0.0/8','172.16.0.0/12','192.168.0.0/16','fc00::/7']),
+        ])->header('Cache-Control', 'no-store, private');
+    }
+    public function clock(Request $request)
+    {
+        return view('attendance.clock', ['nextKind' => $this->nextKind($request->user()->id)]);
+    }
+
+    public function clockState(Request $request)
+    {
+        return response()->json(['next_kind' => $this->nextKind($request->user()->id)])
+            ->header('Cache-Control', 'no-store, private');
+    }
+
+    private function nextKind(int $userId): string
+    {
+        $now = now();
+        $schedule = DB::table('attendance_schedules')->where('user_id', $userId)
+            ->where('work_date', $now->toDateString())->where('in_open', '<=', $now->format('H:i:s'))
+            ->where('out_close', '>=', $now->format('H:i:s'))->orderByDesc('in_open')->first();
+        if (! $schedule) return 'in';
+        $marks = DB::table('attendance_punches')->where('schedule_id', $schedule->id)->pluck('kind');
+        if (! $marks->contains('out') && $now->format('H:i:s') >= $schedule->out_open) return 'out';
+        return $marks->contains('in') && ! $marks->contains('out') ? 'out' : 'in';
+    }
     public function index(Request $request)
     {
         $request->validate(['month' => 'nullable|date_format:Y-m', 'user_id' => 'nullable|integer|exists:users,id']);
@@ -121,6 +154,35 @@ class AttendanceController extends Controller
         return back()->with('success', "Đã đồng bộ {$count} ca. Các ca đã có lượt chấm được giữ nguyên.");
     }
 
+    public function autoPunch(Request $request)
+    {
+        $data = $request->validate(['kind' => ['required', Rule::in(['in', 'out'])]]);
+        $kind = $data['kind'];
+        $now = now();
+        $today = DB::table('attendance_schedules')->where('user_id', $request->user()->id)
+            ->where('work_date', $now->toDateString())->get();
+        if ($today->isEmpty()) {
+            throw ValidationException::withMessages(['schedule' => 'Hôm nay bạn chưa có lịch chấm công. Nhờ admin đồng bộ lịch cho tài khoản của bạn.']);
+        }
+        $matches = $today->filter(fn ($row) => $now->format('H:i:s') >= $row->{$kind.'_open'}
+            && $now->format('H:i:s') <= $row->{$kind.'_close'});
+        if ($matches->isEmpty()) {
+            $windows = $today->map(fn ($row) => $row->name.': '.substr($row->{$kind.'_open'}, 0, 5).'–'.substr($row->{$kind.'_close'}, 0, 5))->implode('; ');
+            throw ValidationException::withMessages(['time' => 'Hiện ngoài khung giờ '.($kind === 'in' ? 'Check in' : 'Check out').'. Lịch hôm nay: '.$windows]);
+        }
+        if ($matches->count() > 1) {
+            throw ValidationException::withMessages(['schedule' => 'Có các ca trùng khung giờ. Nhờ admin điều chỉnh giờ ca và đồng bộ lại lịch.']);
+        }
+        $row = $matches->first();
+        $message = ($kind === 'in' ? 'Check in' : 'Check out').' thành công · '.$row->name.' · '.$now->format('H:i:s');
+        $response = $this->punch($request, $row->id)->with('success', $message);
+        if ($request->expectsJson()) {
+            $request->session()->forget('success');
+            return response()->json(['message' => $message, 'next_kind' => $this->nextKind($request->user()->id)]);
+        }
+        return $response;
+    }
+
     public function punch(Request $request, int $schedule)
     {
         $data = $request->validate([
@@ -141,7 +203,6 @@ class AttendanceController extends Controller
             }
             $existing = DB::table('attendance_punches')->where('schedule_id', $schedule)->pluck('kind');
             if ($existing->contains($kind)) throw ValidationException::withMessages(['kind' => 'Lượt chấm này đã được ghi nhận.']);
-            if ($kind === 'out' && ! $existing->contains('in')) throw ValidationException::withMessages(['kind' => 'Bạn cần chấm vào trước khi chấm ra.']);
             DB::table('attendance_punches')->insert([
                 'schedule_id' => $schedule, 'kind' => $kind, 'punched_at' => $now,
                 'ip_address' => $ip, 'latitude' => $data['latitude'], 'longitude' => $data['longitude'],

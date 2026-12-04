@@ -77,6 +77,7 @@ class RolesAndPermissionsSeeder extends Seeder
                 }
             }
         });
+        $this->call(AttendancePermissionsSeeder::class);
     }
 
     private function supportedPermissions(string $role, string $module): array

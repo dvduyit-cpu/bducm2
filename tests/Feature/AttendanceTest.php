@@ -27,6 +27,9 @@ class AttendanceTest extends TestCase
             '2026_07_13_000001_create_personnels_table.php', '2026_07_13_000002_create_roles_table.php',
             '2026_07_13_000003_create_users_table.php', '2026_07_21_000002_create_system_settings_table.php',
             '2026_12_04_000001_create_attendance_tables.php',
+            '2026_07_13_000005_create_modules_table.php',
+            '2026_07_13_000006_create_role_permissions_table.php',
+            '2026_07_13_000007_create_user_permissions_table.php',
         ] as $file) (require database_path('migrations/'.$file))->up();
         $this->travelTo(Carbon::parse('2026-12-04 07:15:00'));
         foreach (['admin', 'staff'] as $code) {
@@ -34,6 +37,7 @@ class AttendanceTest extends TestCase
             $user = User::create(['role_id'=>$role->id, 'name'=>$code, 'email'=>$code.'@example.test', 'password'=>'password-test-123', 'active'=>true, 'must_change_password'=>false]);
             if ($code === 'admin') $this->admin = $user; else $this->employee = $user;
         }
+        (new \Database\Seeders\AttendancePermissionsSeeder())->run();
         SystemSetting::updateOrCreate(['key'=>'attendance_networks'], ['value'=>'["192.168.10.0/24"]']);
         $this->schedule = $this->makeSchedule($this->employee->id, '2026-12-04');
         $this->actingAs($this->employee);
@@ -126,6 +130,66 @@ class AttendanceTest extends TestCase
         $this->getJson(route('attendance.admin'))->assertForbidden();
         $this->putJson(route('attendance.settings'), [])->assertForbidden();
         $this->postJson(route('attendance.sync'), [])->assertForbidden();
+    }
+
+    public function test_delegated_management_permissions_are_enforced_per_action(): void
+    {
+        $moduleId = DB::table('modules')->where('code','attendance_management')->value('id');
+        DB::table('role_permissions')->where('role_id',$this->employee->role_id)->where('module_id',$moduleId)
+            ->update(['can_view'=>true, 'can_create'=>true, 'can_update'=>false]);
+        $this->getJson(route('attendance.network'))->assertForbidden();
+        $this->putJson(route('attendance.settings'), [])->assertForbidden();
+        $this->postJson(route('attendance.sync'), [])->assertUnprocessable();
+        DB::table('role_permissions')->where('role_id',$this->employee->role_id)->where('module_id',$moduleId)
+            ->update(['can_update'=>true]);
+        $this->getJson(route('attendance.network'))->assertOk();
+    }
+
+    public function test_personal_override_can_disable_punching_without_disabling_history_permission(): void
+    {
+        $moduleId = DB::table('modules')->where('code','attendance')->value('id');
+        DB::table('user_permissions')->insert([
+            'user_id'=>$this->employee->id, 'module_id'=>$moduleId, 'can_view'=>true, 'can_create'=>false,
+        ]);
+        $this->assertTrue($this->employee->allowed('attendance','view'));
+        $this->getJson(route('attendance.state'))->assertForbidden();
+        $this->getJson(route('attendance.clock'))->assertForbidden();
+        $this->automaticPunch()->assertForbidden();
+        $this->punch()->assertForbidden();
+    }
+
+    public function test_permission_seeder_preserves_configured_permissions_on_repeated_runs(): void
+    {
+        $id = DB::table('modules')->where('code','attendance')->value('id');
+        DB::table('role_permissions')->where('role_id',$this->employee->role_id)->where('module_id',$id)->update(['can_create'=>false]);
+        (new \Database\Seeders\AttendancePermissionsSeeder())->run();
+        $this->assertFalse($this->employee->allowed('attendance','create'));
+        $this->assertSame(2, DB::table('modules')->count());
+        $this->assertSame(4, DB::table('role_permissions')->count());
+    }
+
+    public function test_office_policy_accepts_four_punches_and_includes_entire_closing_minute(): void
+    {
+        $this->actingAs($this->admin)->putJson(route('attendance.settings'), [
+            'networks'=>'192.168.10.0/24',
+            'shifts'=>\App\Support\AdministrativeAttendancePolicy::SHIFTS,
+        ])->assertRedirect();
+        $this->postJson(route('attendance.sync'), [
+            'month'=>'2026-12', 'user_ids'=>[$this->employee->id], 'weekdays'=>[1,2,3,4,5,6,7],
+        ])->assertRedirect();
+        $this->actingAs($this->employee);
+        $this->travelTo(Carbon::parse('2026-12-04 06:59:59'));
+        $this->automaticPunch()->assertUnprocessable()->assertJsonValidationErrors('time');
+        foreach ([['07:00:00','in'], ['11:59:59','out'], ['13:00:59','in'], ['23:59:59','out']] as [$time,$kind]) {
+            $this->travelTo(Carbon::parse('2026-12-04 '.$time));
+            $this->automaticPunch($kind)->assertOk();
+        }
+        $this->assertSame(4, DB::table('attendance_punches')->count());
+        $this->assertSame('11:59:59', DB::table('attendance_shifts')->where('name','Sáng')->value('out_close'));
+        $request = Request::create('/attendance', 'GET', ['month'=>'2026-12']);
+        $request->setUserResolver(fn () => $this->employee);
+        $request->setRouteResolver(fn () => app('router')->getRoutes()->getByName('attendance.index'));
+        $this->assertEquals(1, app(AttendanceController::class)->index($request)->getData()['credits']->sum());
     }
 
     public function test_sync_is_repeatable_and_preserves_punched_and_past_schedules(): void

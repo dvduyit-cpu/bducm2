@@ -16,7 +16,7 @@ class AttendanceController extends Controller
 {
     public function detectNetwork(Request $request)
     {
-        abort_unless($request->user()->isAdmin(), 403);
+        abort_unless($request->user()->allowed('attendance_management', 'view') && $request->user()->allowed('attendance_management', 'update'), 403);
         $ip = AttendanceNetwork::clientIp($request);
         $networks = json_decode(SystemSetting::valueOf('attendance_networks', '[]'), true) ?: [];
         return response()->json([
@@ -27,11 +27,13 @@ class AttendanceController extends Controller
     }
     public function clock(Request $request)
     {
+        abort_unless($request->user()->allowed('attendance', 'view') && $request->user()->allowed('attendance', 'create'), 403);
         return view('attendance.clock', ['nextKind' => $this->nextKind($request->user()->id)]);
     }
 
     public function clockState(Request $request)
     {
+        abort_unless($request->user()->allowed('attendance', 'view') && $request->user()->allowed('attendance', 'create'), 403);
         return response()->json(['next_kind' => $this->nextKind($request->user()->id)])
             ->header('Cache-Control', 'no-store, private');
     }
@@ -51,7 +53,7 @@ class AttendanceController extends Controller
     {
         $request->validate(['month' => 'nullable|date_format:Y-m', 'user_id' => 'nullable|integer|exists:users,id']);
         $adminPage = $request->routeIs('attendance.admin');
-        if ($adminPage) abort_unless($request->user()->isAdmin(), 403);
+        abort_unless($request->user()->allowed($adminPage ? 'attendance_management' : 'attendance', 'view'), 403);
         $userId = $adminPage ? $request->integer('user_id', $request->user()->id) : $request->user()->id;
         $month = Carbon::parse($request->input('month', now()->format('Y-m')).'-01');
         $schedules = DB::table('attendance_schedules')->where('user_id', $userId)
@@ -74,7 +76,7 @@ class AttendanceController extends Controller
 
     public function settings(Request $request)
     {
-        abort_unless($request->user()->isAdmin(), 403);
+        abort_unless($request->user()->allowed('attendance_management', 'view') && $request->user()->allowed('attendance_management', 'update'), 403);
         $data = $request->validate([
             'networks' => 'required|string|max:5000',
             'shifts' => 'required|array|min:1|max:12',
@@ -91,8 +93,8 @@ class AttendanceController extends Controller
             if (! AttendanceNetwork::valid($network)) throw ValidationException::withMessages(['networks' => "IP hoặc CIDR không hợp lệ: {$network}"]);
         }
         foreach ($data['shifts'] as $key => $shift) {
-            if (! ($shift['in_open'] < $shift['in_close'] && $shift['in_close'] <= $shift['out_open'] && $shift['out_open'] < $shift['out_close'])) {
-                throw ValidationException::withMessages(["shifts.{$key}.in_open" => 'Giờ ca phải theo thứ tự: mở vào < đóng vào ≤ mở ra < đóng ra, trong cùng ngày.']);
+            if (! ($shift['in_open'] < $shift['in_close'] && $shift['in_close'] < $shift['out_open'] && $shift['out_open'] < $shift['out_close'])) {
+                throw ValidationException::withMessages(["shifts.{$key}.in_open" => 'Giờ ca phải theo thứ tự: mở vào < đóng vào < mở ra < đóng ra, trong cùng ngày.']);
             }
         }
         DB::transaction(function () use ($data, $networks) {
@@ -101,6 +103,8 @@ class AttendanceController extends Controller
             foreach ($data['shifts'] as $shift) {
                 $id = $shift['id'] ?? null;
                 unset($shift['id']);
+                foreach (['in_open', 'out_open'] as $field) $shift[$field] .= ':00';
+                foreach (['in_close', 'out_close'] as $field) $shift[$field] .= ':59';
                 $shift['updated_at'] = now();
                 if ($id) DB::table('attendance_shifts')->where('id', $id)->update($shift);
                 else $id = DB::table('attendance_shifts')->insertGetId($shift + ['created_at' => now()]);
@@ -113,7 +117,7 @@ class AttendanceController extends Controller
 
     public function sync(Request $request)
     {
-        abort_unless($request->user()->isAdmin(), 403);
+        abort_unless($request->user()->allowed('attendance_management', 'view') && $request->user()->allowed('attendance_management', 'create'), 403);
         $data = $request->validate([
             'month' => 'required|date_format:Y-m', 'user_ids' => 'required|array|min:1',
             'user_ids.*' => ['required', 'integer', 'distinct', Rule::exists('users', 'id')->where('active', true)->whereNull('deleted_at')],
@@ -156,6 +160,7 @@ class AttendanceController extends Controller
 
     public function autoPunch(Request $request)
     {
+        abort_unless($request->user()->allowed('attendance', 'view') && $request->user()->allowed('attendance', 'create'), 403);
         $data = $request->validate(['kind' => ['required', Rule::in(['in', 'out'])]]);
         $kind = $data['kind'];
         $now = now();
@@ -185,6 +190,7 @@ class AttendanceController extends Controller
 
     public function punch(Request $request, int $schedule)
     {
+        abort_unless($request->user()->allowed('attendance', 'view') && $request->user()->allowed('attendance', 'create'), 403);
         $data = $request->validate([
             'kind' => ['required', Rule::in(['in', 'out'])],
             'latitude' => 'required|numeric|between:-90,90', 'longitude' => 'required|numeric|between:-180,180',

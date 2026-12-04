@@ -4,10 +4,10 @@
 @section('content')
 <div class="d-flex flex-wrap justify-content-between gap-3 mb-4">
     <div><h1 class="page-title">{{ $adminPage ? 'Quản lý chấm công' : 'Lịch chấm công của tôi' }}</h1><p class="text-muted mb-0">Chấm vào và ra theo lịch được phân công · {{ config('app.timezone') }}</p></div>
-    <a class="btn btn-outline-primary align-self-start" href="{{ route($adminPage ? 'attendance.index' : (auth()->user()->isAdmin() ? 'attendance.admin' : 'attendance.index')) }}">{{ $adminPage ? 'Chấm công của tôi' : (auth()->user()->isAdmin() ? 'Quản lý chấm công' : 'Hôm nay') }}</a>
+    <a class="btn btn-outline-primary align-self-start" href="{{ route($adminPage ? 'attendance.index' : (auth()->user()->allowed('attendance_management', 'view') ? 'attendance.admin' : 'attendance.index')) }}">{{ $adminPage ? 'Chấm công của tôi' : (auth()->user()->allowed('attendance_management', 'view') ? 'Quản lý chấm công' : 'Hôm nay') }}</a>
 </div>
 @if($errors->any())<div class="alert alert-danger" role="alert">{{ $errors->first() }}</div>@endif
-@if($adminPage) @include('attendance.manage') @endif
+@if($adminPage && (auth()->user()->allowed('attendance_management', 'create') || auth()->user()->allowed('attendance_management', 'update'))) @include('attendance.manage') @endif
 <div class="card card-soft mb-4"><div class="card-body">
     <form method="GET" class="d-flex flex-wrap align-items-end gap-3">
         <div><label for="month" class="form-label">Tháng</label><input id="month" class="form-control" type="month" name="month" value="{{ $month->format('Y-m') }}" required></div>
@@ -20,9 +20,9 @@
     <div class="col-sm-4"><div class="card card-soft"><div class="card-body"><div class="text-muted">Lịch trong tháng</div><strong class="fs-3">{{ $schedules->count() }} ca</strong><div class="small text-muted">{{ $schedules->count() * 2 }} lượt vào–ra dự kiến</div></div></div></div>
     <div class="col-sm-4"><div class="card card-soft"><div class="card-body"><div class="text-muted">Ngày có đủ ít nhất một ca</div><strong class="fs-3">{{ $credits->filter(fn($credit) => $credit > 0)->count() }}</strong><div class="small text-muted">Ca thiếu lượt chưa được tính công.</div></div></div></div>
 </div>
-@unless($adminPage)
+@if(!$adminPage && auth()->user()->allowed('attendance', 'create'))
 <div class="mb-4"><a class="btn btn-primary" href="{{ route('attendance.clock') }}"><i class="bi bi-fingerprint me-2"></i>Check in / Check out</a></div>
-@endunless
+@endif
 @include('attendance.table')
 <div class="card card-soft"><div class="card-header"><h5>Chi tiết IP và vị trí đã ghi nhận</h5></div><div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Ngày / ca</th><th>Lượt</th><th>Thời gian</th><th>IP</th><th>Vị trí</th></tr></thead><tbody>
     @forelse($schedules as $schedule)

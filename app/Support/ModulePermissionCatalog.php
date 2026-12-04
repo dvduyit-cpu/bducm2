@@ -9,6 +9,8 @@ class ModulePermissionCatalog
     public const ACTIONS = ['view', 'create', 'update', 'delete', 'export'];
 
     private const CAPABILITIES = [
+        'attendance' => ['view', 'create'],
+        'attendance_management' => ['view', 'create', 'update'],
         'system_dashboard' => ['view', 'export'],
         'kpi_dashboard_all' => ['view'],
         'language_dashboard_all' => ['view', 'export'],
@@ -45,7 +47,7 @@ class ModulePermissionCatalog
 
     private const GROUPS = [
         'Tổng quan' => ['system_dashboard', 'kpi_dashboard_all', 'language_dashboard_all'],
-        'Công việc & hệ thống' => ['work_tasks', 'administration', 'personnel', 'users', 'roles', 'logs', 'software_settings', 'tools'],
+        'Công việc & hệ thống' => ['attendance', 'attendance_management', 'work_tasks', 'administration', 'personnel', 'users', 'roles', 'logs', 'software_settings', 'tools'],
         'Tuyển sinh' => ['language_consulting', 'language_target_submissions', 'language_leads', 'language_collaborators'],
         'Học viên & điều hành trung tâm' => ['language_students', 'language_tuition_overview', 'language_tuition_by_class', 'language_tuition', 'language_discounts', 'language_targets'],
         'Đào tạo' => ['teacher_classes', 'teaching_schedules', 'language_classes', 'language_programs', 'language_courses'],

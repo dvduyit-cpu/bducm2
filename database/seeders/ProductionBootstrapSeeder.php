@@ -129,6 +129,7 @@ class ProductionBootstrapSeeder extends Seeder
                 'notifications_enabled' => true,
             ]);
         });
+        $this->call(AttendancePermissionsSeeder::class);
     }
 
     private function recordImportedSchemaMigrations(): void

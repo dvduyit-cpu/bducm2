@@ -1,0 +1,20 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Lịch dạy</title>
+<style>
+@page{size:A4 landscape;margin:12mm}*{box-sizing:border-box}body{font-family:"Times New Roman",Times,serif;font-size:12pt;line-height:1.5;color:#000;background:#fff;margin:0;font-weight:600}h1{font-size:12pt;text-align:center;margin:4px 0 12px}.institution{text-align:center;font-size:12pt;font-weight:700}.period{text-align:center;font-size:12pt;margin:0 0 15px}table{width:100%;border:1px solid #000;border-collapse:collapse;table-layout:fixed;box-decoration-break:clone;-webkit-box-decoration-break:clone}thead{display:table-header-group}th,td{border:1px solid #000;padding:7px 5px;vertical-align:middle;color:#000;background:#fff;overflow-wrap:break-word;word-wrap:break-word}th{text-align:center;font-weight:700;font-size:12pt}td{font-size:12pt;font-weight:700}table{page-break-inside:auto}tbody{page-break-inside:auto}tr{page-break-inside:avoid}.date-continued{border-top:0}.date-open{border-bottom:0}.date,.day,.time{text-align:center}.secondary{display:block;font-size:12pt;color:#000;margin-top:3px}.notes{white-space:pre-line}.signature{width:35%;margin:22px 0 0 auto;text-align:center;page-break-inside:avoid;break-inside:avoid;font-size:12pt;color:#000}.signature-space{height:65px}.screen-tools{margin-bottom:20px;text-align:right}.screen-tools button{padding:10px 18px;cursor:pointer}.empty{text-align:center;padding:22px}strong{font-weight:700}@media print{.screen-tools{display:none}body{color:#000!important;background:#fff!important}*{box-shadow:none!important;text-shadow:none!important;background:transparent!important;color:#000!important}}
+</style></head><body>
+@if(!$pdf)<div class="screen-tools"><button type="button" onclick="window.print()">In lịch</button></div>@endif
+<div class="institution">ĐẠI HỌC BÌNH DƯƠNG – PHÂN HIỆU CÀ MAU<br>TRUNG TÂM NGOẠI NGỮ &amp; TIN HỌC</div>
+<h1>{{ $personalSchedule ? 'LỊCH GIẢNG DẠY CÁ NHÂN' : 'LỊCH GIẢNG DẠY' }}</h1>
+<div class="period">{{ $viewMode === 'calendar' ? 'Tháng '.$current->format('m/Y') : $start->format('d/m/Y').' – '.$start->copy()->addDays(6)->format('d/m/Y') }}@if($personalSchedule)<br>{{ auth()->user()->name }}@endif</div>
+<table><colgroup><col style="width:10%"><col style="width:5%"><col style="width:13%"><col style="width:14%"><col style="width:22%"><col style="width:8%"><col style="width:14%"><col style="width:14%"></colgroup>
+<thead><tr>@foreach(['DATE','DAY','TIME','CLASS','TEACHING CONTENT','ROOM','TEACHER','NOTES'] as $heading)<th>{{ $heading }}</th>@endforeach</tr></thead><tbody>
+@forelse($schedules as $date => $items)
+    @foreach($items as $item)
+    {{-- Join date cells with borders instead of rowspan so long days can span printed pages. --}}
+    <tr><td class="date{{ !$loop->first ? ' date-continued' : '' }}{{ !$loop->last ? ' date-open' : '' }}">@if($loop->first){{ $item->teaching_date->format('d/m/Y') }}@endif</td><td class="day">{{ ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][$item->teaching_date->dayOfWeekIso-1] }}</td><td class="time"><strong>{{ $item->start_time ? substr($item->start_time,0,5).' – '.substr($item->end_time,0,5) : 'Chưa đặt giờ' }}</strong><span class="secondary">{{ $item->period_count ?? ($item->end_period-$item->start_period+1) }} tiết @if($item->period_minutes)· {{ $item->period_minutes }} phút/tiết @endif</span></td><td><strong>{{ $item->languageClass?->code ?: $item->class_name }}</strong>@if($item->languageClass)<span class="secondary">{{ $item->languageClass->name }}</span>@endif</td><td>{{ $item->content }}</td><td>{{ $item->room }}</td><td>{{ $item->teacher?->name ?: $item->external_teacher_name }}</td><td class="notes">{{ $item->notes }}</td></tr>
+    @endforeach
+@empty<tr><td colspan="8" class="empty">Chưa có lịch dạy trong kỳ đã chọn.</td></tr>@endforelse
+</tbody><tfoot><tr><td colspan="8" style="height:0;line-height:0;font-size:0;padding:0;border:0;border-top:1px solid #000"></td></tr></tfoot></table>
+@include('teaching-schedules.signature')
+@if(!$pdf)<script>window.addEventListener('load', () => window.print());</script>@endif
+</body></html>

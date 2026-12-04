@@ -41,30 +41,23 @@ copy .env.example .env
 php artisan key:generate
 ```
 
-### Bước 2: Import database riêng
-Database KHÔNG chạy bằng migration. Import trực tiếp file:
+### Bước 2: Tạo database bằng migrations
 
-```text
-DATABASE_KPI_MANAGER.sql
+Tạo database MySQL trống, cấu hình DB_* trong `.env`, sau đó chạy:
+
+```bash
+php artisan migrate
 ```
 
-Cách 1: Mở phpMyAdmin → Import → chọn file SQL.
+Không cần import SQL cho bản cài mới. Migrations không tạo tài khoản hay dữ liệu mẫu từ SQL.
 
-Cách 2: Chạy:
+Đặt `INITIAL_ADMIN_EMAIL`, `INITIAL_ADMIN_PASSWORD` (ít nhất 12 ký tự), `INITIAL_ADMIN_NAME` trong `.env`, rồi khởi tạo quản trị:
 
-```bat
-IMPORT_DATABASE.bat
+```bash
+php artisan db:seed --class=ProductionBootstrapSeeder
 ```
 
-Database mặc định:
-
-```text
-Tên database: kpi_laravel
-Tài khoản MySQL: root
-Mật khẩu: để trống
-```
-
-Nếu MySQL có mật khẩu, sửa `DB_PASSWORD` trong `.env` và biến `MYSQL_PASSWORD` trong `IMPORT_DATABASE.bat`.
+Với database đã import SQL, migrations nền tảng bỏ qua bảng đã tồn tại. Giữ lịch sử migrations hiện có; không chạy `migrate:fresh`, `migrate:reset` hay rollback migrations nền tảng trên database cần giữ dữ liệu.
 
 ### Bước 3: Chạy phần mềm
 

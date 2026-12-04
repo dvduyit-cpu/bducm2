@@ -24,6 +24,8 @@ class AdminAccountSeeder extends Seeder
         }
 
         DB::transaction(function () use ($email, $password, $name): void {
+            $this->call(RolesAndPermissionsSeeder::class);
+
             $role = Role::firstOrCreate(['code' => 'admin'], [
                 'name' => 'Admin', 'description' => 'System administrator', 'is_system' => true,
             ]);

@@ -66,7 +66,7 @@ class RoleController extends Controller
 
     public function destroy(Role $role): RedirectResponse
     {
-        abort_if($role->is_system || $role->users()->exists(), 422, 'Không thể xóa vai trò hệ thống hoặc vai trò đang được sử dụng.');
+        abort_if($role->is_system || $role->users()->withTrashed()->exists(), 422, 'Không thể xóa vai trò hệ thống hoặc vai trò đang được sử dụng.');
         $role->delete();
         ActivityLogger::log('roles', 'delete', 'Xóa vai trò '.$role->name, $role);
         return back()->with('success', 'Đã xóa vai trò.');
@@ -75,7 +75,7 @@ class RoleController extends Controller
     public function bulkDestroy(Request $request): RedirectResponse
     {
         $ids = $request->validate(['ids' => ['required','array','min:1'], 'ids.*' => ['integer']])['ids'];
-        $roles = Role::whereKey($ids)->where('is_system', false)->whereDoesntHave('users')->get();
+        $roles = Role::whereKey($ids)->where('is_system', false)->whereDoesntHave('users', fn ($query) => $query->withTrashed())->get();
         $roles->each->delete();
         ActivityLogger::log('roles', 'bulk_delete', 'Xóa '.$roles->count().' vai trò');
 

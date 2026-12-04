@@ -1,5 +1,21 @@
 # PHẦN MỀM QUẢN LÝ CHỈ TIÊU KPI
 
+## Chấm công theo mạng và vị trí
+
+Sau khi upload mã nguồn mới, chạy `php artisan migrate --force` và `php artisan view:clear`.
+Mở **Công việc → Quản lý chấm công** bằng tài khoản admin:
+
+1. Khai báo IP hoặc CIDR được phép. Với host Internet, dùng IP Internet của Wi-Fi cơ quan, không dùng IP LAN của điện thoại. Hỗ trợ IPv4 và IPv6; chưa cấu hình mạng thì không được chấm.
+2. Lưu ca sáng, chiều, tối hoặc thêm ca khác (tối đa 12 ca). Mỗi ca gồm khung giờ chấm vào, khung giờ chấm ra và số công. Khung giờ phải trong cùng ngày. Số lượt/ngày bằng số ca được phân công × 2.
+3. Đồng bộ lịch theo tháng, chọn nhân sự và các thứ làm việc. Lịch sẽ hiện ngay ở **Chấm công cá nhân**. Không cần cron. Đổi ca cần lưu cấu hình rồi đồng bộ lại; dữ liệu đã chấm và ngày quá khứ được giữ nguyên.
+4. Nhân sự mở trang bằng HTTPS, kết nối mạng hợp lệ, bật vị trí và cho phép trình duyệt truy cập, sau đó chấm vào/ra trong khung giờ. Hệ thống lưu giờ máy chủ, IP, tọa độ và độ chính xác thiết bị.
+
+Tổng công tháng tính từ các ca có đủ cả hai lượt, cộng số công từng ca và giới hạn 1 công/ngày. Ca thiếu lượt không được tính công. Ví dụ sáng 0,5 + chiều 0,5 = 1 công. Admin chọn nhân sự và tháng để xem lịch, tổng công, IP và vị trí; người dùng chỉ xem/chấm lịch của mình.
+
+Nếu host đi qua reverse proxy, khai báo đúng IP/CIDR của proxy trong `.env`, ví dụ `ATTENDANCE_TRUSTED_PROXIES=10.0.0.2`. Chỉ proxy được khai báo mới được cung cấp `X-Forwarded-For`; mặc định dùng IP kết nối trực tiếp. Sau khi sửa cấu hình, chạy `php artisan config:clear`. Không khai báo toàn bộ Internet là proxy tin cậy.
+
+Trình duyệt không xác thực được tên Wi-Fi (SSID); kiểm tra mạng dựa trên IP máy chủ nhìn thấy. Vị trí do thiết bị cung cấp được lưu để đối chiếu, chưa có rào vị trí GPS hoặc xác minh chống giả vị trí. IP Internet động thay đổi cần được admin cập nhật lại. Không hỗ trợ ca qua nửa đêm trong phiên bản này.
+
 ## Công nghệ
 - Laravel 12, PHP 8.2 trở lên
 - MySQL 8 trở lên

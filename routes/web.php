@@ -55,6 +55,11 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::put('/change-password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
 
     Route::middleware('password.changed')->group(function () {
+        Route::get('/attendance', [\App\Http\Controllers\AttendanceController::class, 'index'])->name('attendance.index');
+        Route::get('/attendance/admin', [\App\Http\Controllers\AttendanceController::class, 'index'])->name('attendance.admin');
+        Route::put('/attendance/settings', [\App\Http\Controllers\AttendanceController::class, 'settings'])->name('attendance.settings');
+        Route::post('/attendance/sync', [\App\Http\Controllers\AttendanceController::class, 'sync'])->name('attendance.sync');
+        Route::post('/attendance/{schedule}/punch', [\App\Http\Controllers\AttendanceController::class, 'punch'])->whereNumber('schedule')->middleware('throttle:30,1')->name('attendance.punch');
         Route::get('my-teaching-schedules/print', [\App\Http\Controllers\TeachingScheduleController::class, 'printDocument'])->middleware('permission:teaching_schedules,view')->name('teaching-schedules.personal.print');
         Route::get('my-teaching-schedules/pdf', [\App\Http\Controllers\TeachingScheduleController::class, 'downloadPdf'])->middleware('permission:teaching_schedules,view')->name('teaching-schedules.personal.pdf');
         Route::get('teaching-schedules/print', [\App\Http\Controllers\TeachingScheduleController::class, 'printDocument'])->middleware('permission:teaching_schedules,view')->name('teaching-schedules.print');

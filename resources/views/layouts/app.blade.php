@@ -50,6 +50,10 @@
         @endphp
         <div class="sidebar-label">Công việc</div>
         <nav class="sidebar-nav nav flex-column">
+            <a class="nav-link {{ request()->routeIs('attendance.index') ? 'active' : '' }}" href="{{ route('attendance.index') }}"><i class="bi bi-fingerprint"></i> Chấm công cá nhân</a>
+            @if($me->isAdmin())<a class="nav-link {{ request()->routeIs('attendance.admin') ? 'active' : '' }}" href="{{ route('attendance.admin') }}"><i class="bi bi-calendar-check"></i> Quản lý chấm công</a>@endif
+        </nav>
+        <nav class="sidebar-nav nav flex-column">
             <a class="nav-link {{ request()->routeIs('plans.*') ? 'active' : '' }}" href="{{ route('plans.index') }}"><i class="bi bi-calendar2-week-fill"></i> Kế hoạch & lịch làm việc</a>
             @if($me->allowed('teaching_schedules'))
             <a class="nav-link {{ request()->routeIs('teaching-schedules.personal') || (request()->routeIs('teaching-schedules.index') && !$me->isRegistrar()) ? 'active' : '' }}" href="{{ route('teaching-schedules.personal') }}"><i class="bi bi-calendar3"></i> Lịch dạy cá nhân</a>

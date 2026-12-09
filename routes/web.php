@@ -51,6 +51,7 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::get('/personal-settings', [PersonalSettingsController::class, 'edit'])->name('personal-settings.edit');
     Route::put('/personal-settings', [PersonalSettingsController::class, 'update'])->name('personal-settings.update');
+    Route::put('/personal-settings/menu-order', [PersonalSettingsController::class, 'updateMenuOrder'])->name('personal-settings.menu-order');
     Route::get('/change-password', [ProfileController::class, 'password'])->name('profile.password');
     Route::put('/change-password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
 

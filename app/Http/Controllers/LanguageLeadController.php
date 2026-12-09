@@ -22,6 +22,7 @@ class LanguageLeadController extends Controller
         if ($request->filled('course')) $query->where('language_course_id', $request->integer('course'));
         $this->applyReceivedFilter($query, $request);
         return view('language.leads.index', [
+            'summary' => $this->managementSummary(clone $query),
             'items' => $query->paginate(\App\Support\Pagination::perPage())->withQueryString(),
             'courses' => LanguageCourse::query()->orderBy('name')->get(['id', 'name']),
         ]);
@@ -42,9 +43,12 @@ class LanguageLeadController extends Controller
     public function consulting(Request $request): View
     {
         $canViewAll=$request->user()->isAdmin() || $request->user()->allowed('language_dashboard_all');
-        $pendingQuery=LanguageLead::query()
-            ->when(! $canViewAll,fn($builder)=>$builder->where('consultant_user_id',$request->user()->id))
-            ->whereNotIn('status', ['registered','not_interested']);
+        $baseQuery=LanguageLead::query()
+            ->when(! $canViewAll,fn($builder)=>$builder->where('consultant_user_id',$request->user()->id));
+        $summaryQuery=clone $baseQuery;
+        if ($request->filled('course')) $summaryQuery->where('language_course_id', $request->integer('course'));
+        $this->applyReceivedFilter($summaryQuery, $request);
+        $pendingQuery=(clone $baseQuery)->whereNotIn('status', ['registered','not_interested']);
         $pendingCount=(clone $pendingQuery)->count();
         $query = (clone $pendingQuery)
             ->with(['program','course','collaborator','consultant','targetSubmissions'])
@@ -53,6 +57,7 @@ class LanguageLeadController extends Controller
         if ($request->filled('course')) $query->where('language_course_id', $request->integer('course'));
         $this->applyReceivedFilter($query, $request);
         return view('language.leads.consulting', [
+            'summary'=>$this->managementSummary($summaryQuery),
             'items'=>$query->paginate(\App\Support\Pagination::perPage())->withQueryString(),
             'canViewAll'=>$canViewAll,
             'pendingCount'=>$pendingCount,
@@ -241,6 +246,16 @@ class LanguageLeadController extends Controller
             }
         }
         return $data;
+    }
+
+    private function managementSummary($query): array
+    {
+        return [
+            'total' => (clone $query)->count(),
+            'consulted' => (clone $query)->whereNotNull('last_consulted_at')->count(),
+            'registered' => (clone $query)->where('status', 'registered')->count(),
+            'converted' => (clone $query)->whereNotNull('converted_student_id')->count(),
+        ];
     }
 
     private function applyReceivedFilter($query, Request $request): void

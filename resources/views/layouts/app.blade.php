@@ -26,6 +26,7 @@
     <link href="{{ asset('css/list-selection.css') }}?v={{ filemtime(public_path('css/list-selection.css')) }}" rel="stylesheet">
     <link href="{{ asset('css/theme.css') }}?v={{ filemtime(public_path('css/theme.css')) }}" rel="stylesheet">
     <link href="{{ asset('css/ui-consistency.css') }}?v={{ filemtime(public_path('css/ui-consistency.css')) }}" rel="stylesheet">
+    <link href="{{ asset('css/sidebar-order.css') }}?v={{ filemtime(public_path('css/sidebar-order.css')) }}" rel="stylesheet">
     @stack('styles')
 </head>
 <body data-theme="{{ $systemTheme ?? 'blue' }}" data-loading-style="{{ $systemLoadingStyle ?? 'center' }}" data-sidebar-mode="{{ $personalSidebarMode ?? 'remember' }}" data-visual-effect="{{ $personalVisualEffect ?? $systemVisualEffect ?? 'standard' }}">
@@ -35,7 +36,7 @@
             <div class="brand-mark @if($displayLogo) has-logo @endif">@if($displayLogo)<img src="{{ asset($displayLogo) }}?v={{ filemtime(public_path($displayLogo)) }}" alt="Logo">@else<i class="bi bi-graph-up-arrow"></i>@endif</div>
             <div><strong>{{ $systemName }}</strong><small>HỆ THỐNG QUẢN LÝ</small></div>
         </div>
-        <div class="sidebar-menu-scroll">
+        <div class="sidebar-menu-scroll" data-menu-order="{{ \App\Support\UserPreferences::value(auth()->user(), 'menu_order', '{}') }}" data-menu-order-url="{{ route('personal-settings.menu-order') }}">
         <div class="sidebar-label">Tổng quan</div>
         <nav class="sidebar-nav nav flex-column">
             <a class="nav-link {{ request()->routeIs('welcome') ? 'active' : '' }}" href="{{ route('welcome') }}"><i class="bi bi-house-door-fill"></i> Trang chủ</a>
@@ -267,6 +268,7 @@
                 <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3">
                     <li><a class="dropdown-item" href="{{ route('profile.edit') }}"><i class="bi bi-person me-2"></i> Hồ sơ cá nhân</a></li>
                     <li><a class="dropdown-item" href="{{ route('personal-settings.edit') }}"><i class="bi bi-sliders me-2"></i> Cài đặt cá nhân</a></li>
+                    <li><button type="button" class="dropdown-item" data-menu-customize><i class="bi bi-arrow-down-up me-2"></i> Sắp xếp menu</button></li>
                     <li><a class="dropdown-item" href="{{ route('profile.password') }}"><i class="bi bi-key me-2"></i> Đổi mật khẩu</a></li>
                     <li><hr class="dropdown-divider"></li>
                     <li><form method="POST" action="{{ route('logout') }}">@csrf<button class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i> Đăng xuất</button></form></li>
@@ -306,6 +308,7 @@
 <script src="{{ asset('js/page-loading.js') }}?v={{ filemtime(public_path('js/page-loading.js')) }}"></script>
 <script src="{{ asset('js/sidebar-scroll.js') }}?v={{ filemtime(public_path('js/sidebar-scroll.js')) }}"></script>
 <script src="{{ asset('js/sidebar-mobile.js') }}"></script>
+<script src="{{ asset('js/sidebar-order.js') }}?v={{ filemtime(public_path('js/sidebar-order.js')) }}"></script>
 <script src="{{ asset('js/realtime.js') }}?v={{ filemtime(public_path('js/realtime.js')) }}"></script>
 <script src="{{ asset('js/auto-dismiss-alerts.js') }}"></script>
 <script src="{{ asset('js/permissions.js') }}"></script>

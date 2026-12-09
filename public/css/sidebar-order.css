@@ -1,0 +1,12 @@
+.menu-order-group{border:1px solid #dce2e9;border-radius:10px;margin-bottom:12px;overflow:hidden}
+.menu-order-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;background:#f1f5f9;color:#172033;font-weight:700}
+.menu-order-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-top:1px solid #e5eaf2;background:#fff;color:#172033}
+.menu-order-item[draggable="true"]{cursor:grab}
+.menu-order-item.is-dragging{opacity:.45}
+.menu-order-name{flex:1;min-width:0;font-size:14px}
+.menu-order-actions{display:flex;gap:4px;flex-shrink:0}
+.menu-order-actions button{min-width:32px;min-height:32px;padding:3px 6px}
+.menu-order-destination{width:145px;font-size:12px}
+.menu-order-items{min-height:24px}
+#menuOrderDialog .modal-body{max-height:65vh;overflow:auto}
+@media(max-width:575px){.menu-order-item{flex-wrap:wrap}.menu-order-destination{width:100%}}

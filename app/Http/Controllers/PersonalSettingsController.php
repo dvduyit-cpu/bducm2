@@ -6,11 +6,30 @@ use App\Support\ActivityLogger;
 use App\Support\UserPreferences;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class PersonalSettingsController extends Controller
 {
+    public function updateMenuOrder(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'groups' => ['present', 'array', 'max:30'],
+            'groups.*' => ['array:key,items'],
+            'groups.*.key' => ['required', 'string', 'max:100', 'distinct'],
+            'groups.*.items' => ['present', 'array', 'max:150'],
+            'groups.*.items.*' => ['required', 'string', 'max:300', 'distinct'],
+        ]);
+        $value = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+        if (strlen($value) > 30000) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['groups' => 'Danh sách menu quá dài.']);
+        }
+        $request->user()->preferences()->updateOrCreate(['key' => 'menu_order'], ['value' => $value]);
+
+        return response()->json(['message' => 'Đã lưu thứ tự menu cá nhân.']);
+    }
+
     private const THEME_LABELS = [
         'white'=>'Trắng hiện đại', 'gradient-ocean'=>'Gradient đại dương', 'gradient-aurora'=>'Gradient cực quang',
         'gradient-sunset'=>'Gradient hoàng hôn', 'gradient-galaxy'=>'Gradient ngân hà', 'gradient-berry'=>'Gradient berry',

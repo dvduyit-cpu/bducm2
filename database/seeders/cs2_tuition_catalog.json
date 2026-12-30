@@ -1,0 +1,219 @@
+[
+    {
+        "code": "CS2-FEE-EN",
+        "name": "Tiếng Anh",
+        "description": "Danh mục theo bảng thông tin học phí CS2.",
+        "courses": [
+            {
+                "code": "CS2-FEE-EN-01",
+                "name": "Tiếng Anh MG (5-6 tuổi)",
+                "textbook": "Fingerprints 1",
+                "tuition": 630000,
+                "description": "Nguồn: thông tin học phí CS2, dòng 2. Thu theo tháng. Sĩ số: 12 học viên. Thời lượng: 24 tiết. Số tiết GVNN: 4. Số tiết GVVN: 20. Chưa có quy đổi tiết sang giờ và số buổi trong tài liệu."
+            },
+            {
+                "code": "CS2-FEE-EN-02",
+                "name": "Tiếng Anh thiếu nhi (lớp 2-3)",
+                "textbook": "Fingerprints 2-3",
+                "tuition": 630000,
+                "description": "Nguồn: thông tin học phí CS2, dòng 3. Thu theo tháng. Sĩ số: 12 học viên. Thời lượng: 24 tiết. Số tiết GVNN: 4. Số tiết GVVN: 20. Chưa có quy đổi tiết sang giờ và số buổi trong tài liệu."
+            },
+            {
+                "code": "CS2-FEE-EN-03",
+                "name": "Tiếng Anh thiếu nhi (lớp 3-4)",
+                "textbook": "Beehive 1,2,3",
+                "tuition": 700000,
+                "description": "Nguồn: thông tin học phí CS2, dòng 4. Thu theo tháng. Sĩ số: 12 học viên. Thời lượng: 24 tiết. Số tiết GVNN: 6. Số tiết GVVN: 18. Chưa có quy đổi tiết sang giờ và số buổi trong tài liệu."
+            },
+            {
+                "code": "CS2-FEE-EN-04",
+                "name": "Tiếng Anh thiếu nhi (lớp 4-5)",
+                "textbook": "Fun for Starters",
+                "tuition": 700000,
+                "description": "Nguồn: thông tin học phí CS2, dòng 5. Thu theo tháng. Sĩ số: 12 học viên. Thời lượng: 24 tiết. Số tiết GVNN: 6. Số tiết GVVN: 18. Chưa có quy đổi tiết sang giờ và số buổi trong tài liệu."
+            },
+            {
+                "code": "CS2-FEE-EN-05",
+                "name": "Tiếng Anh thiếu nhi (lớp 5-6)",
+                "textbook": "Fun for Movers",
+                "tuition": 800000,
+                "description": "Nguồn: thông tin học phí CS2, dòng 6. Thu theo tháng. Sĩ số: 12 học viên. Thời lượng: 24 tiết. Số tiết GVNN: 6. Số tiết GVVN: 18. Chưa có quy đổi tiết sang giờ và số buổi trong tài liệu."
+            },
+            {
+                "code": "CS2-FEE-EN-06",
+                "name": "Tiếng Anh thiếu niên (lớp 6-7-8)",
+                "textbook": "Fun for Flyers, KET",
+                "tuition": 800000,
+                "description": "Nguồn: thông tin học phí CS2, dòng 7. Thu theo tháng. Sĩ số: 12 học viên. Thời lượng: 24 tiết. Số tiết GVNN: 6. Số tiết GVVN: 18. Chưa có quy đổi tiết sang giờ và số buổi trong tài liệu."
+            },
+            {
+                "code": "CS2-FEE-EN-07",
+                "name": "Tiếng Anh thiếu niên (Lớp 8-9)",
+                "textbook": "PET",
+                "tuition": 850000,
+                "description": "Nguồn: thông tin học phí CS2, dòng 8. Thu theo tháng. Sĩ số: 12 học viên. Thời lượng: 24 tiết. Số tiết GVNN: 6. Số tiết GVVN: 18. Chưa có quy đổi tiết sang giờ và số buổi trong tài liệu."
+            },
+            {
+                "code": "CS2-FEE-EN-08",
+                "name": "Tiếng Anh giao tiếp",
+                "textbook": "Prepare (5 levels)",
+                "tuition": 850000,
+                "description": "Nguồn: thông tin học phí CS2, dòng 9. Thu theo tháng. Sĩ số: 12 học viên. Thời lượng: 24 tiết. Số tiết GVNN: 6. Số tiết GVVN: 18. Chưa có quy đổi tiết sang giờ và số buổi trong tài liệu."
+            },
+            {
+                "code": "CS2-FEE-EN-09",
+                "name": "Pre-IELTS",
+                "textbook": "Mindset",
+                "tuition": 870000,
+                "description": "Nguồn: thông tin học phí CS2, dòng 10. Thu theo tháng. Sĩ số: 10 học viên. Thời lượng: 24 tiết. Số tiết GVNN: 8. Số tiết GVVN: 16. Chưa có quy đổi tiết sang giờ và số buổi trong tài liệu."
+            },
+            {
+                "code": "CS2-FEE-EN-10",
+                "name": "IELTS",
+                "textbook": "Cambridge IELTS",
+                "tuition": 950000,
+                "description": "Nguồn: thông tin học phí CS2, dòng 11. Thu theo tháng. Sĩ số: 10 học viên. Thời lượng: 24 tiết. Số tiết GVNN: 8. Số tiết GVVN: 16. Chưa có quy đổi tiết sang giờ và số buổi trong tài liệu."
+            },
+            {
+                "code": "CS2-FEE-EN-11",
+                "name": "Lớp nhu cầu GVVN",
+                "textbook": "Theo nhu cầu học viên",
+                "tuition": 3200000,
+                "description": "Nguồn: thông tin học phí CS2, dòng 12. Thu theo tháng. Sĩ số: 1 học viên. Thời lượng: 24 tiết. Số tiết GVNN: 0. Số tiết GVVN: 24. Chưa có quy đổi tiết sang giờ và số buổi trong tài liệu."
+            },
+            {
+                "code": "CS2-FEE-EN-12",
+                "name": "Lớp ngữ pháp hè (sgk)",
+                "textbook": "Sách giáo khoa\/ GV biên soạn",
+                "tuition": 600000,
+                "description": "Nguồn: thông tin học phí CS2, dòng 13. Thu theo tháng. Sĩ số: 10 học viên. Thời lượng: 24 tiết. Số tiết GVNN: 0. Số tiết GVVN: 24. Chưa có quy đổi tiết sang giờ và số buổi trong tài liệu."
+            }
+        ]
+    },
+    {
+        "code": "CS2-FEE-ZH",
+        "name": "Tiếng Trung",
+        "description": "Danh mục theo bảng thông tin học phí CS2.",
+        "courses": [
+            {
+                "code": "CS2-FEE-ZH-01",
+                "name": "Lớp tiếng Trung TN",
+                "textbook": "Chương trình giao tiếp cơ bản dành cho TN",
+                "tuition": 560000,
+                "description": "Nguồn: thông tin học phí CS2, dòng 14. Thu theo tháng. Sĩ số: 10 học viên. Thời lượng: 24 tiết. Số tiết GVNN: 0. Số tiết GVVN: 24. Chưa có quy đổi tiết sang giờ và số buổi trong tài liệu."
+            },
+            {
+                "code": "CS2-FEE-ZH-02",
+                "name": "Tiếng Trung giao tiếp",
+                "textbook": "Hán ngữ",
+                "tuition": 600000,
+                "description": "Nguồn: thông tin học phí CS2, dòng 15. Thu theo tháng. Sĩ số: 8 học viên. Thời lượng: 24 tiết. Số tiết GVVN: 24. Chưa có quy đổi tiết sang giờ và số buổi trong tài liệu."
+            },
+            {
+                "code": "CS2-FEE-ZH-03",
+                "name": "Luyện thi HSK 1",
+                "textbook": "Bộ đề HSK",
+                "tuition": 950000,
+                "description": "Nguồn: thông tin học phí CS2, dòng 16. Thu theo tháng. Sĩ số: 8 học viên. Thời lượng: 24 tiết. Số tiết GVVN: 24. Chưa có quy đổi tiết sang giờ và số buổi trong tài liệu."
+            },
+            {
+                "code": "CS2-FEE-ZH-04",
+                "name": "Luyện thi HSK 2",
+                "textbook": "Bộ đề HSK",
+                "tuition": 1200000,
+                "description": "Nguồn: thông tin học phí CS2, dòng 17. Thu theo tháng. Sĩ số: 8 học viên. Thời lượng: 36 tiết. Số tiết GVVN: 36. Chưa có quy đổi tiết sang giờ và số buổi trong tài liệu."
+            },
+            {
+                "code": "CS2-FEE-ZH-05",
+                "name": "Luyện thi HSK 3",
+                "textbook": "Bộ đề HSK",
+                "tuition": 1800000,
+                "description": "Nguồn: thông tin học phí CS2, dòng 18. Thu theo tháng. Sĩ số: 8 học viên. Thời lượng: 36 tiết. Số tiết GVVN: 36. Chưa có quy đổi tiết sang giờ và số buổi trong tài liệu."
+            }
+        ]
+    },
+    {
+        "code": "CS2-FEE-VSTEP",
+        "name": "Ôn luyện VSTEP",
+        "description": "Danh mục theo bảng thông tin học phí CS2.",
+        "courses": [
+            {
+                "code": "CS2-FEE-VSTEP-01",
+                "name": "Ôn thi VStep",
+                "textbook": "Bồi dưỡng kiến thức VStep",
+                "tuition": 4500000,
+                "description": "Nguồn: thông tin học phí CS2, dòng 19. THu theo khóa. Sĩ số: 6 học viên. Thời lượng: 60 tiết. Số tiết GVVN: 60. Chưa bao gồm lệ phí thi và cấp tài khoản. Chưa có quy đổi tiết sang giờ và số buổi trong tài liệu."
+            },
+            {
+                "code": "CS2-FEE-VSTEP-02",
+                "name": "Lớp luyện thi B1 VSTEP",
+                "textbook": "Bộ đề VSTEP",
+                "tuition": 2500000,
+                "description": "Nguồn: thông tin học phí CS2, dòng 20. Thu theo tháng. Sĩ số: 6 học viên. Thời lượng: 24 tiết. Số tiết GVNN: 0. Số tiết GVVN: 24. Chưa có quy đổi tiết sang giờ và số buổi trong tài liệu."
+            }
+        ]
+    },
+    {
+        "code": "CS2-FEE-IT",
+        "name": "Tin học",
+        "description": "Danh mục theo bảng thông tin học phí CS2. Lệ phí thi thí sinh tự do: 600.000 đồng; lệ phí thi dành cho thí sinh tham gia ôn: 430.000 đồng. Đây là lệ phí riêng, không cộng vào học phí khóa học.",
+        "courses": [
+            {
+                "code": "CS2-FEE-IT-01",
+                "name": "Tin học thiếu nhi",
+                "textbook": "GV biên soạn",
+                "tuition": 600000,
+                "description": "Nguồn: thông tin học phí CS2, dòng 21. Thu theo tháng. Sĩ số: 10 học viên. Thời lượng: 24 tiết. Số tiết GVNN: 0. Số tiết GVVN: 24. Chưa có quy đổi tiết sang giờ và số buổi trong tài liệu."
+            },
+            {
+                "code": "CS2-FEE-IT-02",
+                "name": "UDCNTT CB",
+                "textbook": "Giáo trình UDCNTTCB",
+                "tuition": 800000,
+                "description": "Nguồn: thông tin học phí CS2, dòng 22. Thu theo khóa. Sĩ số: 25 học viên. Thời lượng: 60 tiết. Số tiết GVNN: 0. Số tiết GVVN: 60. Chưa có quy đổi tiết sang giờ và số buổi trong tài liệu."
+            },
+            {
+                "code": "CS2-FEE-IT-03",
+                "name": "UDCNTT Cơ bản (cấp tốc)",
+                "textbook": "Kỹ năng luyện đề thi",
+                "tuition": 520000,
+                "description": "Nguồn: thông tin học phí CS2, dòng 23. Thu theo khóa. Sĩ số: 25 học viên. Thời lượng: 15 tiết. Số tiết GVNN: 0. Số tiết GVVN: 15. Chưa có quy đổi tiết sang giờ và số buổi trong tài liệu."
+            },
+            {
+                "code": "CS2-FEE-IT-04",
+                "name": "UDCNTT NC",
+                "textbook": "Giáo trình UDCNTTNC",
+                "tuition": 950000,
+                "description": "Nguồn: thông tin học phí CS2, dòng 24. Thu theo khóa. Sĩ số: 25 học viên. Thời lượng: 45 tiết. Số tiết GVNN: 0. Số tiết GVVN: 30. Cần đối chiếu: tổng số tiết ghi 45 nhưng số tiết GVVN ghi 30. Chưa có quy đổi tiết sang giờ và số buổi trong tài liệu."
+            },
+            {
+                "code": "CS2-FEE-IT-05",
+                "name": "UDCNTT NC (Cấp tốc)",
+                "textbook": "Kỹ năng luyện đề thi",
+                "tuition": 820000,
+                "description": "Nguồn: thông tin học phí CS2, dòng 25. Thu theo khóa. Sĩ số: 25 học viên. Thời lượng: 15 tiết. Số tiết GVVN: 15. Chưa có quy đổi tiết sang giờ và số buổi trong tài liệu."
+            }
+        ]
+    },
+    {
+        "code": "CS2-FEE-TECH",
+        "name": "AI và lập trình",
+        "description": "Danh mục theo bảng thông tin học phí CS2.",
+        "courses": [
+            {
+                "code": "CS2-FEE-TECH-01",
+                "name": "AI",
+                "textbook": "GV biên soạn",
+                "tuition": 700000,
+                "description": "Nguồn: thông tin học phí CS2, dòng 28. Thu theo khóa. Sĩ số: 10 học viên. Thời lượng: 24 tiết. Số tiết GVNN: 0. Số tiết GVVN: 24. Chưa có quy đổi tiết sang giờ và số buổi trong tài liệu."
+            },
+            {
+                "code": "CS2-FEE-TECH-02",
+                "name": "Lập trình C",
+                "textbook": "GV biên soạn",
+                "tuition": 800000,
+                "description": "Nguồn: thông tin học phí CS2, dòng 29. Thu theo khóa. Sĩ số: 10 học viên. Thời lượng: 24 tiết. Số tiết GVNN: 0. Số tiết GVVN: 24. Chưa có quy đổi tiết sang giờ và số buổi trong tài liệu."
+            }
+        ]
+    }
+]
